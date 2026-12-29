@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17324d">
+<meta name="apple-mobile-web-app-title" content="Loup-Mystère"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<title>Loup-Mystère – jeu de mots et de bluff</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;800&family=Limelight&family=Playfair+Display:wght@600&family=Comfortaa:wght@600&family=Shippori+Mincho+B1:wght@600&family=Monoton&family=Orbitron:wght@600&family=Big+Shoulders+Display:wght@800&family=Mountains+of+Christmas:wght@700&family=Cinzel+Decorative:wght@700&family=Pacifico&family=Chewy&family=Pirata+One&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--disp:Marcellus,Georgia,serif}
+:root[data-skin="casino"],button[data-skin="casino"]{--fond:#04241a;--fond-img:radial-gradient(ellipse 120% 80% at 50% 20%,#14795a 0%,#07432f 45%,#021a12 100%);--carte:#062b1ee6;--nav:#052216;--bouton:#0d4a34;--trait:#9c8240;--fg:#fdf4dc;--soft:#d3e2cd;--accent:#f3cb6c;--encre:#1d1504;--titre:#f8dc92;--orbite:#d9b45f;--disp:'Playfair Display',Georgia,serif;--titre-font:Limelight,'Playfair Display',Georgia,serif}
+:root[data-skin="abysses"],button[data-skin="abysses"]{--fond:#020b16;--fond-img:linear-gradient(#1288a8 0%,#08496b 26%,#052640 58%,#020d1b 100%);--carte:#04233ac9;--nav:#03192b;--bouton:#0a3b58;--trait:#2f86a3;--fg:#eefdff;--soft:#b4dfe8;--accent:#66f2d3;--encre:#022b28;--titre:#c6fcf0;--orbite:#66f2d3;--disp:Comfortaa,'Trebuchet MS',sans-serif}
+:root[data-skin="neon"],button[data-skin="neon"]{--fond:#0b0220;--fond-img:linear-gradient(#08021c 0%,#22084a 45%,#5c1170 74%,#0b0220 74.2%);--carte:#150733e3;--nav:#150733;--bouton:#23104a;--trait:#8245d8;--fg:#fdf4ff;--soft:#d3bdf2;--accent:#ff5cda;--encre:#25001d;--titre:#72f7ff;--orbite:#3df2ff;--disp:Orbitron,'Trebuchet MS',sans-serif;--titre-font:Monoton,Orbitron,sans-serif}
+:root[data-skin="noel"],button[data-skin="noel"]{--fond:#2b050b;--fond-img:radial-gradient(ellipse 130% 75% at 50% 10%,#a8192c 0%,#640c18 48%,#240308 100%);--carte:#0d3524ee;--nav:#0d3524;--bouton:#155239;--trait:#c99a45;--fg:#fff7e8;--soft:#f2ddc6;--accent:#ffd166;--encre:#3a0a04;--titre:#ffe6a8;--orbite:#fff;--disp:'Playfair Display',Georgia,serif;--titre-font:'Mountains of Christmas','Playfair Display',cursive}
+:root[data-skin="baroque"],button[data-skin="baroque"]{--fond:#050208;--fond-img:radial-gradient(ellipse 110% 70% at 50% 20%,#351150 0%,#11051c 50%,#030105 100%);--carte:#0d0714ee;--nav:#08040d;--bouton:#1b0d2a;--trait:#a8874a;--fg:#f9f0e2;--soft:#d8c4ea;--accent:#d5b0ff;--encre:#220b38;--titre:#f2d999;--orbite:#e4c57a;--disp:'Playfair Display',Georgia,serif;--titre-font:'Cinzel Decorative','Playfair Display',serif}
+:root[data-skin="coeur"],button[data-skin="coeur"]{--fond:#3c0524;--fond-img:radial-gradient(ellipse 130% 80% at 50% 10%,#e0457b 0%,#97144f 46%,#3c0524 100%);--carte:#4d0a2feb;--nav:#430828;--bouton:#75164a;--trait:#e77aa6;--fg:#fff4f7;--soft:#ffd3e0;--accent:#ffc2d4;--encre:#5c0630;--titre:#fff;--orbite:#ffc2d4;--fleche:#ffc2d4;--fleche-encre:#5c0630;--disp:Comfortaa,'Trebuchet MS',sans-serif;--titre-font:Pacifico,Comfortaa,cursive}
+:root[data-skin="basket"],button[data-skin="basket"]{--fond:#0c0a10;--fond-img:radial-gradient(ellipse 100% 60% at 50% 0%,#4a2a18 0%,#1c1220 55%,#08070c 100%);--carte:#16121ded;--nav:#110e17;--bouton:#261f2f;--trait:#8a5630;--fg:#fff6ec;--soft:#e3c9b0;--accent:#ff8a1f;--encre:#1f0d00;--titre:#ffb066;--orbite:#ff8a1f;--disp:'Big Shoulders Display','Arial Narrow',sans-serif}
+:root[data-skin="vampire"],button[data-skin="vampire"]{--fond:#050103;--fond-img:radial-gradient(ellipse 120% 70% at 50% 8%,#5a0b1c,#1c040c 52%,#050103);--carte:#160509ee;--nav:#100307;--bouton:#2c0913;--trait:#8d2b3c;--fg:#f6e9ea;--soft:#d9b4ba;--accent:#ff5c70;--encre:#1a0004;--titre:#ff5a6e;--orbite:#c9c3c8;--disp:'Playfair Display',Georgia,serif;--titre-font:'Pirata One','Playfair Display',serif}
+:root[data-skin="lanternes"],button[data-skin="lanternes"]{--fond:#100a2a;--fond-img:linear-gradient(#0b0724,#2a1550 60%,#6b2a4a);--carte:#1c1240e0;--nav:#140c30;--bouton:#2c1d58;--trait:#8a5a7c;--fg:#fff3e0;--soft:#d8bfd8;--accent:#ffa53b;--encre:#2a1200;--titre:#ffcf7a;--orbite:#ffa53b}
+:root[data-skin="vitrail"],button[data-skin="vitrail"]{--fond:#140a1e;--fond-img:repeating-conic-gradient(from 8deg at 50% 0,#3a1152 0 14deg,#0e2a5c 0 28deg,#5c1230 0 42deg);--carte:#160b22ee;--nav:#12081c;--bouton:#2b1440;--trait:#d9a93a;--fg:#fff8ea;--soft:#e3cfa9;--accent:#ffce4a;--encre:#231500;--titre:#ffe08a;--orbite:#ffce4a}
+:root[data-skin="volcan"],button[data-skin="volcan"]{--fond:#120605;--fond-img:radial-gradient(ellipse 120% 60% at 50% 105%,#ff5a0a 0,#8a1c06 30%,#1a0705 70%);--carte:#1f0b08e6;--nav:#160706;--bouton:#34120c;--trait:#a3421c;--fg:#fff0e6;--soft:#e8b9a0;--accent:#ff7b1c;--encre:#1f0800;--titre:#ffb066;--orbite:#ff7b1c}
+:root[data-skin="plan"],button[data-skin="plan"]{--fond:#0d3b73;--fond-img:repeating-linear-gradient(0deg,#ffffff14 0 1px,#0000 1px 28px),repeating-linear-gradient(90deg,#ffffff14 0 1px,#0000 1px 28px),linear-gradient(#10468a,#0a2c58);--carte:#0c3568ee;--nav:#092b56;--bouton:#13498c;--trait:#cfe4ff;--fg:#f4f9ff;--soft:#bfd8f7;--accent:#ffffff;--encre:#0a2c58;--titre:#ffffff;--orbite:#cfe4ff;--disp:'Courier New',monospace}
+:root[data-skin=lanternes]{--disp:'Shippori Mincho B1',serif}:root[data-skin=vitrail]{--disp:Limelight,serif}:root[data-skin=volcan]{--disp:Orbitron,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--fond)}
+body{color:var(--fg);font:400 17px/1.45 Figtree,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+#bg,#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#bg{background:var(--fond-img),var(--fond)}
+#fx i{position:absolute;bottom:-40px;font-style:normal;color:var(--accent);opacity:.35;animation:up linear infinite}
+#fx.down i{bottom:auto;top:-40px;animation-name:down}
+#fx b{position:absolute;top:-20px;width:9px;height:15px;animation:down 2.8s ease-in forwards}
+@keyframes up{to{transform:translateY(-115vh) rotate(200deg)}}@keyframes down{to{transform:translateY(115vh) rotate(320deg)}}
+main{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:13px}
+main.in{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2{font-family:var(--disp);color:var(--titre);text-align:center;line-height:1.15}
+h1{font-size:clamp(2.4rem,11vw,3.4rem);margin-top:8vh;text-shadow:0 0 24px var(--accent)}h2{font-size:1.8rem}
+p{color:var(--soft);text-align:center}
+button,input,textarea{font:inherit;color:var(--fg);border-radius:16px;border:1.5px solid var(--trait);padding:14px 16px;width:100%;background:var(--bouton)}
+button{font-weight:600;cursor:pointer;min-height:56px;box-shadow:0 4px 0 #0006;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:none}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--encre);font-weight:800;font-size:1.2rem}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--accent)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row button{width:auto;min-width:56px}
+.box,li,details{background:var(--carte);border-radius:14px;padding:12px 14px}
+ul,ol{padding:0;list-style-position:inside;display:flex;flex-direction:column;gap:7px}li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid button{background:var(--fond-img),var(--fond);color:var(--titre);height:86px;padding:4px;font-size:.9rem;text-shadow:0 1px 4px #000}
+.grid button.on{outline:3px solid var(--fg);outline-offset:2px}
+.card{height:320px;border-radius:24px;background:repeating-linear-gradient(45deg,var(--bouton) 0 12px,var(--carte) 12px 24px);border:3px solid var(--accent);box-shadow:0 14px 34px #0008,inset 0 0 0 8px var(--carte);display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:24px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;text-shadow:0 1px 6px #000}
+.card b{font:2.2rem/1.15 var(--disp);overflow-wrap:anywhere}
+.card.open{background:var(--accent);color:var(--encre);text-shadow:none;animation:flip .25s ease-out}
+@keyframes flip{from{transform:rotateY(80deg)}}
+.bad{color:var(--accent)}.bad:empty{display:none}
+.grid.packs{grid-template-columns:1fr 1fr}.grid.packs button{background:var(--bouton);color:var(--fg);height:auto;text-shadow:none}.grid.packs button.go{background:var(--accent);color:var(--encre);font-size:.9rem}
+.rules h3{font-family:var(--disp);color:var(--titre);margin-bottom:5px}.rules p{text-align:left}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="fx"></div>
+<main id="app"></main>
+<script>
+const WORDS="Chat|Chien;Café|Thé;Plage|Piscine;Pizza|Quiche;Guitare|Violon;Train|Métro;Lion|Tigre;Pomme|Poire;Ski|Snowboard;Avion|Hélicoptère;Cinéma|Théâtre;Lune|Soleil;Vampire|Zombie;Crêpe|Gaufre;Vélo|Trottinette;Docteur|Infirmier;Mer|Lac;Beurre|Margarine;Sorcière|Fée;Football|Rugby;Canapé|Fauteuil;Stylo|Crayon;Dauphin|Requin;Fraise|Framboise;Roi|Président;Mariage|Anniversaire;Noël|Halloween;Camping|Hôtel;Pirate|Corsaire;Neige|Pluie;Abeille|Guêpe;Montre|Horloge;Lunettes|Jumelles;Croissant|Pain au chocolat;Ketchup|Mayonnaise;Piano|Accordéon;Bibliothèque|Librairie;Fourchette|Cuillère;Volcan|Geyser;Ninja|Samouraï;Sushi|Maki;Glace|Sorbet;Moto|Scooter;Forêt|Jungle;Château|Palais;Chaussette|Gant;Miel|Confiture;Robot|Alien;Tennis|Badminton;Selfie|Portrait;Valise|Sac à dos;Raclette|Fondue;Coiffeur|Barbier;Frigo|Congélateur;Magicien|Clown;Autruche|Flamant rose;Parapluie|Parasol;Judo|Karaté;Dentiste|Chirurgien;Rêve|Cauchemar;Sirène|Méduse;Bougie|Lampe;Oreiller|Couette;Pompier|Policier;Kebab|Burger;Trampoline|Balançoire;Ascenseur|Escalator;Chameau|Lama;Boulangerie|Pâtisserie;Karaoké|Concert;Licorne|Pégase;Shampoing|Savon;".split(';');
+const PACKS={"classique": ["Classique", "Lion,Tigre,Panthère,Guépard;Lynx,Puma,Jaguar;Hamster,Cochon d’Inde,Lapin;Dauphin,Orque,Requin;Phoque,Morse,Lamantin;Vélo,Trottinette,Skateboard,Rollers;Moto,Scooter,Quad;Avion,Hélicoptère,Planeur;Montgolfière,Zeppelin;Canapé,Fauteuil,Pouf;Banc,Tabouret,Chaise;Hamac,Transat;Forêt,Jungle;Médecin,Infirmier,Chirurgien;Guitare,Violon,Harpe;Trompette,Flûte,Saxophone;Football,Rugby,Handball;Tennis,Badminton,Ping-pong;Four,Micro-ondes;Cafetière,Bouilloire;Stylo,Crayon,Feutre;Short,Jupe,Kilt;École,Lycée,Université;Âne,Mulet;Corbeau,Corneille;Grenouille,Crapaud;Souris,Rat;Mouton,Chèvre;Canard,Oie;Pigeon,Tourterelle;Crocodile,Alligator;Lièvre,Lapin;Chameau,Dromadaire;Phoque,Otarie;Papillon,Libellule;Fourmi,Termite;Escargot,Limace;Hibou,Chouette;Cheval,Poney;Veste,Manteau;Botte,Bottine;Casquette,Bonnet;Écharpe,Foulard;Basket,Chaussure de running;Bague,Alliance;Collier,Bracelet;Sac à main,Pochette;Couteau,Poignard;Verre,Gobelet;Assiette,Bol;Casserole,Poêle;Balai,Aspirateur;Éponge,Serpillière;Savon,Gel douche;Serviette,Peignoir;Coussin,Oreiller;Couette,Couverture;Rideau,Store;Escalier,Échelle;Balcon,Terrasse;Cave,Grenier;Rivière,Fleuve;Colline,Montagne;Plage,Dune;Brouillard,Nuage;Orage,Tempête;Bus,Tramway;Voiture,Camionnette;Barque,Canoë;Voilier,Yacht;Boulanger,Pâtissier;Avocat,Juge;Serveur,Barman;Maçon,Charpentier;Journaliste,Présentateur"], "bouffe": ["Bouffe", "Burger,Kebab,Tacos;Panini,Croque-monsieur;Pizza,Tarte flambée,Quiche;Raclette,Fondue,Tartiflette;Cassoulet,Choucroute,Pot-au-feu;Croissant,Pain au chocolat,Brioche;Crêpe,Gaufre,Pancake;Beignet,Churros;Mojito,Caïpirinha;Spritz,Sangria,Punch;Camembert,Brie,Reblochon;Mozzarella,Feta;Fraise,Framboise,Cerise;Mangue,Ananas,Fruit de la passion;Ketchup,Sauce barbecue;Moutarde,Wasabi,Harissa;Glace,Sorbet;Flan,Crème brûlée,Panna cotta;Tiramisu,Mousse au chocolat;Café,Cappuccino;Thé,Tisane,Maté;Sushi,Maki;Ramen,Bo bun,Pad thaï;Nems,Gyoza;Citron,Citron vert;Orange,Clémentine;Pêche,Abricot;Melon,Pastèque;Prune,Mirabelle;Courgette,Concombre;Oignon,Échalote;Carotte,Panais;Frites,Potatoes;Riz,Semoule;Spaghetti,Tagliatelles;Ravioli,Tortellini;Jambon,Bacon;Saucisse,Merguez;Poulet,Dinde;Saumon,Truite;Crevette,Gambas;Huître,Moule;Beurre,Crème fraîche;Miel,Sirop d’érable;Nutella,Pâte à tartiner au spéculoos;Cookie,Brownie;Macaron,Meringue;Éclair,Religieuse;Baguette,Ficelle;Chips,Pop-corn;Cacahuète,Pistache;Noix,Noisette;Coca,Pepsi;Limonade,Diabolo;Jus,Smoothie;Bière,Cidre;Champagne,Prosecco;Vodka,Gin;Rhum,Whisky"], "culture": ["Culture G", "Napoléon,Jules César,Alexandre le Grand;Louis XIV,Charlemagne;Zeus,Poséidon,Hadès;Méduse,Sirène;Minotaure,Cyclope;Hydre,Cerbère,Kraken;Picasso,Dalí;Van Gogh,Monet;Léonard de Vinci,Michel-Ange;Einstein,Newton,Galilée;Marie Curie,Pasteur;Victor Hugo,Zola,Balzac;Molière,Shakespeare;Mars,Vénus,Mercure;Jupiter,Saturne,Neptune;Tour Eiffel,Big Ben,Tour de Pise;Japon,Chine,Corée du Sud;Thaïlande,Vietnam;France,Belgique,Suisse;Espagne,Portugal,Italie;Cœur,Poumon,Foie,Rein;Rubis,Émeraude,Saphir;Chevalier,Samouraï;Viking,Pirate;Tornade,Ouragan;Séisme,Tsunami;Louvre,Musée d’Orsay;Nil,Amazone;Everest,Mont Blanc;Atlantique,Pacifique;Pyramide,Temple maya;Égypte,Grèce antique;Château,Forteresse;Cathédrale,Basilique;Président,Premier ministre;Roi,Empereur;Planète,Étoile;Comète,Astéroïde;Atome,Molécule;Virus,Bactérie;Télescope,Microscope;Boussole,GPS;Roman,Nouvelle;Peinture,Fresque;Sculpture,Statue;Opéra,Ballet"], "pop": ["Pop culture", "Batman,Iron Man;Superman,Flash;Wolverine,Deadpool;Gandalf,Dumbledore,Merlin;Voldemort,Dark Vador,Sauron;Mario,Sonic;Pikachu,Kirby;YouTube,Twitch;TikTok,Instagram,Snapchat;Titanic,Avatar;Inception,Matrix,Interstellar;Fortnite,Call of Duty;Minecraft,Les Sims;Rap,Reggae;Rock,Metal;Techno,Disco;Simba,Nemo;Olaf,Stitch;Naruto,Goku,Luffy;Western,Science-fiction;Horreur,Thriller;Astérix,Obélix;Tintin,Lucky Luke;Mickey,Donald;Cendrillon,Blanche-Neige;Elsa,Raiponce;Aladdin,Tarzan;Winnie l’ourson,Paddington;Sherlock Holmes,Arsène Lupin;James Bond,Ethan Hunt;Indiana Jones,Lara Croft;Netflix,Disney+;Spotify,Deezer;PlayStation,Xbox;WhatsApp,Messenger"], "soiree": ["Soirée et WTF", "Gueule de bois,Indigestion;Nuit blanche,Grasse matinée;Fou rire,Hoquet;Karaoké,Blind test;Loup-garou,Time’s Up;Bière-pong,Twister;Belle-mère,Beau-père;Pote radin,Pote en retard;Voisin bruyant,Coloc;Roter,Péter;Ronfler,Parler en dormant;Invisibilité,Téléportation;Télépathie,Lire l’avenir;Zombie,Momie;Fantôme,Poltergeist;Sorcière,Démon;Mariage,EVG;Anniversaire,Crémaillère;Sieste,Grasse matinée;Cuite,Gueule de bois;Apéro,Barbecue;Boîte de nuit,Bar;DJ,Chanteur;Tatouage,Piercing;Vacances,Week-end;Cadeau,Surprise;Mensonge,Secret;Rumeur,Ragot;Timide,Discret;Radin,Économe"], "sport": ["Sport", "Judo,Karaté;Boxe,MMA;Ski,Snowboard;Surf,Kitesurf;Natation,Plongeon;Marathon,Sprint;Escalade,Alpinisme;Pétanque,Bowling;Billard,Snooker;Yoga,Pilates;Musculation,CrossFit;Golf,Mini-golf;Hockey,Patinage;Aviron,Kayak;Fléchettes,Tir à l’arc;Arbitre,Entraîneur;Penalty,Coup franc;Médaille,Trophée;Stade,Gymnase;Paintball,Laser game;Karting,Formule 1"], "series": ["Films et séries", "Friends,How I Met Your Mother;Breaking Bad,Narcos;Stranger Things,Dark;Game of Thrones,Vikings;Les Simpson,Les Griffin;Star Wars,Star Trek;Le Seigneur des anneaux,Le Hobbit;Shrek,L’Âge de glace;Toy Story,Cars;La Casa de Papel,Prison Break;Koh-Lanta,Fort Boyard;The Voice,Star Academy;Acteur,Cascadeur;Cinéma,Théâtre;Bande-annonce,Générique"], "voyage": ["Voyage", "Passeport,Carte d’identité;Valise,Sac à dos;Hôtel,Auberge de jeunesse;Camping,Caravane;Aéroport,Gare;Croisière,Ferry;Carte postale,Photo souvenir;Guide,Animateur;Venise,Amsterdam;Londres,Dublin;Marrakech,Le Caire;Bali,Maldives;Canada,Alaska;Australie,Nouvelle-Zélande;Mexique,Pérou;Corse,Sardaigne;Marseille,Nice"], "tech": ["Internet et tech", "Smartphone,Tablette;Ordinateur,Console;Clavier,Manette;Casque,Écouteurs;Wi-Fi,Bluetooth;Mot de passe,Code PIN;Mème,GIF;Influenceur,Youtubeur;Google,Wikipédia;Selfie,Story;Like,Abonnement;Drone,Robot;Imprimante,Scanner;Clé USB,Disque dur;Email,SMS"], "mode": ["Mode et beauté", "Rouge à lèvres,Gloss;Mascara,Eye-liner;Parfum,Déodorant;Vernis,Faux ongles;Perruque,Extensions;Moustache,Barbe;Frange,Mèche;Chignon,Queue de cheval;Coiffeur,Barbier;Lunettes de soleil,Lunettes de vue;Jean,Jogging;Pull,Sweat;Talons,Compensées;Tongs,Claquettes;Costume,Smoking"], "fetes": ["Fêtes et magie", "Noël,Nouvel An;Halloween,Carnaval;Père Noël,Saint Nicolas;Sapin,Guirlande;Feu d’artifice,Pétard;Bougie,Lampion;Déguisement,Masque;Magicien,Clown;Licorne,Pégase;Fée,Sorcière;Dragon,Dinosaure;Ogre,Géant;Lutin,Nain;Trésor,Butin;Baguette magique,Sceptre"], "coquin": ["Coquin 18+ 😏", "Bisou,Baiser langoureux;Suçon,Mordillement;Caresse,Massage,Chatouilles;String,Boxer,Caleçon;Nuisette,Body en dentelle;Porte-jarretelles,Bas résille;Menottes,Bandeau;Fouet,Cravache;Chantilly,Huile de massage;Sexfriend,Coup d’un soir;Amant,Ex;Strip-tease,Lap dance,Pole dance;Bain de minuit,Naturisme;Nude,Sexto;Préliminaires,Quickie;Fantasme,Fétichisme;Préservatif,Lubrifiant;Jacuzzi,Love room;Ascenseur,Cabine d’essayage;Câlin,Cuillère;Drague,Flirt;Rencard,Speed dating;Maillot de bain,Lingerie;Soutien-gorge,Brassière;Déshabillé,Peignoir;Bougie parfumée,Encens;Glaçon,Chantilly;Plume,Foulard de soie;Sex-toy,Canard vibrant;Lune de miel,Week-end en amoureux;Séducteur,Charmeur;Fesses,Hanches;Lèvres,Langue"]};
+function combos(){
+  const o=new Set();
+  S.packs.forEach(k=>{if(!PACKS[k])return;PACKS[k][1].split(';').forEach(g=>{const w=g.split(',');w.forEach((a,i)=>w.slice(i+1).forEach(b=>o.add(a+'|'+b)))});if(k=='classique')WORDS.forEach(x=>o.add(x))});
+  return [...o];
+}
+const R={c:'Civil',i:'Intrus',b:'Slenderman',w:'Loup-garou'};
+let S={screen:'setup',names:[],ni:1,nb:0,custom:'',used:[],scores:{},secret:false,theme:'casino',son:true,vib:true,anim:true,resume:null,nw:0,pw:{},ban:[],chrono:2,gage:0,packs:['classique','bouffe','culture','pop','soiree']};
+try{S={...S,...JSON.parse(localStorage.getItem('intrus'))}}catch(e){}
+if(['setup','settings','rules','menu'].includes(S.screen))S.screen='menu';
+if(!S.v2){S.packs=[...new Set([...S.packs,'sport','series','voyage','tech','mode','fetes'])];S.v2=true}
+let msg='',tick;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.random()*n|0;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const alive=()=>S.p.map((p,i)=>i).filter(i=>!S.p[i].out);
+const btn=(a,t,cls='',extra='')=>`<button class="${cls}" data-a="${a}" ${extra}>${t}</button>`;
+const maxBad=()=>Math.max(1,Math.floor((S.names.length-1)/2));
+function auto(){const n=S.names.length;S.ni=Math.max(1,Math.floor((n-1)/4));S.nb=n>4?1:0;S.nw=n>6?1:0}
+
+function start(){
+  let pool=S.custom.split('\n').map(l=>l.split(/[\/|,]/).map(x=>x.trim())).filter(x=>x.length==2&&x[0]&&x[1]).map(x=>x.join('|'));
+  const custom=pool;pool=pool.concat(combos());
+  const ok=pool.filter(w=>!S.ban.includes(w));if(ok.length)pool=ok;
+  let free=pool.filter(w=>!S.used.includes(w));
+  if(!free.length){S.used=[];free=pool}
+  // les paires personnalisées passent en premier
+  const mine=free.filter(w=>custom.includes(w)),from=mine.length?mine:free;
+  const pair=from[rnd(from.length)];S.used.push(pair);S.pair=pair;
+  const w=mix(pair.split('|'));S.cw=w[0];S.iw=w[1];
+  const roles=mix(S.names.map((_,k)=>k<S.ni?'i':k<S.ni+S.nb?'b':k<S.ni+S.nb+S.nw?'w':'c'));
+  S.p=S.names.map((n,k)=>({n,r:roles[k],out:false}));
+  const civ=mix(S.p.filter(p=>p.r=='c'));
+  ['voy','salv','venge'].forEach(x=>{if(S.pw[x]&&(x=='venge'||S.nw)&&civ.length)civ.pop().pw=x});
+  if(S.pw.love){const [a,b]=mix(S.p.map((_,i)=>i));S.p[a].love=b;S.p[b].love=a}
+  Object.assign(S,{screen:'pass',k:0,shown:false,round:1,winner:null});
+}
+function newRound(){
+  const a=alive(),ok=a.filter(i=>S.p[i].r!='b');
+  S.first=ok[rnd(ok.length)];S.screen='talk';
+}
+function check(){
+  const a=alive(),bad=a.filter(i=>S.p[i].r!='c').length;
+  if(!bad)return end('c');
+  if(a.length-bad<=1)return end('x');
+  if(S.from=='day'&&a.some(i=>S.p[i].r=='w'))return Object.assign(S,{screen:'night',k:0,shown:false,bites:[],safe:null,seen:null});
+  S.round++;newRound();
+}
+function kill(i){
+  const p=S.p[i];if(p.out)return;
+  p.out=true;S.dead.push(i);
+  if(p.pw=='venge')S.rev.push(i);
+  if(p.love!=null)kill(p.love);
+}
+function dawn(){
+  const c={};S.bites.forEach(i=>c[i]=(c[i]||0)+1);
+  const max=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(i=>c[i]==max);
+  const v=top.length?+top[rnd(top.length)]:null;
+  Object.assign(S,{dead:[],rev:[],from:'night',gone:null,screen:'out'});
+  if(v!=null&&v!==S.safe)kill(v);
+}
+function end(w){
+  S.winner=w;S.screen='end';
+  S.p.forEach(p=>{
+    let pts=0;
+    if(w=='c'&&p.r=='c')pts=2;
+    if(w=='x'&&!p.out&&p.r!='c')pts={i:10,b:6,w:8}[p.r];
+    if(w=='b'&&p===S.p[S.gone])pts=6;
+    S.scores[p.n]=(S.scores[p.n]||0)+pts;
+  });
+}
+function eliminate(i){
+  Object.assign(S,{dead:[],rev:[],from:'day',gone:i,screen:'out',tried:false});kill(i);
+  const g=GAGES[S.gage];S.g=g?g[rnd(g.length)]:'';
+}
+const GAGES={1:['Imite un animal choisi par le groupe.','Chante le refrain de ton choix.','Parle avec un accent jusqu’au prochain vote.','Fais un compliment à chaque joueur.','Danse 15 secondes sans musique.','Raconte ta pire honte.','Mime un film en 30 secondes.','Fais 10 squats en comptant à l’envers.'],
+2:['Fais ta meilleure phrase de drague à la personne à ta gauche.','Mime ta technique de séduction.','Raconte ton pire rencard.','Fais un clin d’œil langoureux à chaque joueur.','Décris ton crush idéal en trois mots.','Danse un slow avec un coussin.','Avoue ton plus gros râteau.','Fais un défilé très sensuel à travers la pièce.']};
+function voteStart(tied){Object.assign(S,{screen:'svote',k:0,shown:false,votes:{},tied:tied||null})}
+function tally(){
+  const max=Math.max(...Object.values(S.votes));
+  const top=Object.keys(S.votes).filter(i=>S.votes[i]==max).map(Number);
+  if(top.length==1)eliminate(top[0]);
+  else if(!S.tied){S.screen='tie';S.tied=top}
+  else Object.assign(S,{dead:[],rev:[],from:'day',gone:null,g:'',screen:'out'})
+}
+const wordCard=i=>{const p=S.p[i];return `<div class="card" id="card" data-i="${i}" tabindex="0"><b>Maintiens pour voir</b><span>Personne d’autre ne regarde.</span></div>`};
+const PW={voy:'🔮 Voyante',salv:'🛡️ Salvateur',venge:'🏹 Vengeur'};
+const secretText=i=>{const p=S.p[i],w=esc(p.r=='i'?S.iw:S.cw);
+  return (p.r=='b'?'<b>Slenderman</b><span>Tu n’as pas de mot. Bluffe.</span>':(p.r=='w'?'<b>🐺 Loup-garou</b>':'')+`<span>Ton mot</span><b>${w}</b>`)+(p.pw?`<span>${PW[p.pw]}</span>`:'')+(p.love!=null?`<span>💘 Amoureux de ${esc(S.p[p.love].n)}</span>`:'')};
+const list=(a,ids)=>ids.map(i=>btn(a,esc(S.p[i].n),'',`data-i="${i}"`)).join('');
+const V={
+menu(){return `<h1>Loup-Mystère</h1><p>Qui ment autour de la table ?</p>
+  ${S.resume?btn('resume','Reprendre la partie','go'):''}${btn('nav','Nouvelle partie',S.resume?'':'go','data-k="setup"')}
+  ${btn('nav','Règles du jeu','','data-k="rules"')}${btn('nav','Paramètres et thèmes','','data-k="settings"')}
+  ${Object.keys(S.scores).length?`<h2>Scores</h2>${scores()}`:''}`},
+rules(){return `<h2>Règles du jeu</h2><div class="box rules"><h3>Le but</h3><p>Chacun reçoit un mot en secret, mais tout le monde n’a pas le même. Trouvez qui ment, sans vous faire repérer.</p></div><div class="box rules"><h3>Les rôles</h3><p><b>Civils</b> : ils ont tous le même mot.<br><b>Intrus</b> : son mot est très proche de celui des civils. Il ne sait pas qu’il est l’intrus !<br><b>Slenderman</b> : il n’a aucun mot. Il le sait et doit bluffer.</p></div><div class="box rules"><h3>Préparer la partie</h3><p>De 3 à 20 joueurs. Entrez les prénoms, choisissez les packs de mots et le nombre d’Intrus et de Slenderman (l’appli propose un réglage). Les civils restent toujours majoritaires au départ.</p></div><div class="box rules"><h3>Découvrir son mot</h3><p>Passez le téléphone au joueur indiqué. Il maintient le doigt sur la carte, lit, relâche, puis touche « J’ai mémorisé ». Personne d’autre ne regarde.</p></div><div class="box rules"><h3>Donner un indice</h3><p>Dans l’ordre affiché, chacun dit un mot ou une très courte phrase sur son mot. Interdit : dire le mot ou un mot de la même famille, répéter un indice déjà donné. Slenderman ne commence jamais.<br><br><i>Exemple : avec « Plage », on peut dire « serviette ».</i></p></div><div class="box rules"><h3>Débattre et voter</h3><p>Discutez, accusez, défendez-vous, puis éliminez un joueur. À main levée, le groupe se met d’accord (en cas d’égalité, revotez). En vote secret, le téléphone tourne ; une égalité donne lieu à un second vote, et s’il y a encore égalité, personne ne sort.</p></div><div class="box rules"><h3>L’élimination</h3><p>Le rôle du joueur éliminé est révélé. Il ne parle plus et ne vote plus. Slenderman a une dernière chance : s’il devine le mot exact des civils, il gagne immédiatement.</p></div><div class="box rules"><h3>🐺 Mode Loup-garou</h3><p>Ajoutez des loups. Ils voient le mot des civils et savent qu’ils sont loups. Après chaque vote, la nuit tombe : le téléphone passe à chaque survivant, les loups choisissent une victime, les autres touchent un nom (pour ne rien trahir). Les loups comptent parmi les imposteurs (8 points s’ils survivent et gagnent).</p></div><div class="box rules"><h3>Pouvoirs</h3><p><b>Voyante</b> : la nuit, découvre si un joueur est loup.<br><b>Salvateur</b> : protège un joueur, même lui, contre les loups.<br><b>Vengeur</b> : en sortant, emporte quelqu’un.<br><b>Amoureux</b> : si l’un sort, l’autre aussi.</p></div><div class="box rules"><h3>Qui gagne ?</h3><p><b>Les civils</b>, quand tous les Intrus, Slenderman et Loups sont éliminés.<br><b>Les imposteurs</b>, quand il ne reste plus qu’un seul civil.</p></div><div class="box rules"><h3>Les points</h3><p>Victoire des civils : 2 points à chaque civil.<br>Victoire des imposteurs : 10 points par Intrus survivant, 6 par Slenderman survivant.<br>Slenderman devine le mot : 6 points pour lui.</p></div><div class="box rules"><h3>Astuces</h3><p>Civil : soyez assez précis pour rassurer, assez flou pour ne pas souffler le mot.<br>Intrus : écoutez bien ; si les indices vous surprennent, adaptez-vous.<br>Slenderman : parlez comme les autres et notez tout pour deviner le mot.</p></div><div class="box rules"><h3>Mot oublié ?</h3><p>Entre deux votes, touchez « J’ai oublié mon mot » et choisissez votre prénom.</p></div>${btn('nav','Retour au menu','go','data-k="menu"')}`},
+settings(){return `<h2>Thèmes</h2><div class="grid">${Object.entries(THEMES).map(([k,t])=>`<button data-a="theme" data-k="${k}" data-skin="${k}" class="${S.theme==k?'on':''}">${t[0]}</button>`).join('')}</div>
+  <h2>Paramètres</h2>${[['son','Sons'],['vib','Vibrations'],['anim','Décor animé']].map(([k,l])=>btn('flag',l+' : '+(S[k]?'oui':'non'),'',`data-k="${k}"`)).join('')}
+  ${btn('mode',S.secret?'Vote secret':'Vote à main levée')}${btn('chrono','Chrono de débat : '+(S.chrono?S.chrono+' min':'non'))}${btn('gage','Gages : '+['non','soft','coquins 18+'][S.gage])}${S.ban.length?btn('unban',`Réactiver les paires bannies (${S.ban.length})`):''}${btn('reset','Remettre les scores à zéro')}${btn('nav','Retour au menu','go','data-k="menu"')}`},
+setup(){
+  const n=S.names.length;
+  return `<h2>Qui joue ?</h2>
+  <div class="row"><input id="name" placeholder="Prénom d’un joueur" maxlength="16" enterkeyhint="done">${btn('add','Ajouter')}</div>
+  <p class="bad">${msg}</p>
+  <ul>${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','✕','',`data-i="${i}" aria-label="Retirer"`).replace('class=""','style="width:auto"')}</li>`).join('')}</ul>
+  ${[['ni','Intrus'],['nb','Slenderman'],['nw','🐺 Loups-garous']].map(([k,l])=>`<div class="row box"><b>${l}</b><span class="row">${btn('minus','−','',`data-k="${k}"`)}<b>${S[k]}</b>${btn('plus','+','',`data-k="${k}"`)}</span></div>`).join('')}
+  <h2>Pouvoirs</h2><div class="grid packs">${[['voy','🔮 Voyante'],['salv','🛡️ Salvateur'],['venge','🏹 Vengeur'],['love','💘 Amoureux']].map(([k,l])=>btn('pw',l,S.pw[k]?'go':'',`data-k="${k}"`)).join('')}</div><p>Voyante et Salvateur ne servent qu’avec des loups.</p><h2>Les mots</h2><div class="grid packs">${Object.entries(PACKS).map(([k,v])=>btn('pack',v[0],S.packs.includes(k)?'go':'',`data-k="${k}" aria-pressed="${S.packs.includes(k)}"`)).join('')}</div><p>${combos().length} combinaisons activées</p>
+  <details><summary>Mes paires de mots</summary><p>Une paire par ligne : Paul / Jacques</p><textarea id="custom" rows="4">${esc(S.custom)}</textarea></details>
+  ${btn('start',n<3?'Ajoute au moins 3 joueurs':'Lancer la partie','go',n<3?'disabled':'')}${btn('nav','Retour au menu','','data-k="menu"')}`;
+},
+pass(){
+  const p=S.p[S.k];
+  return `<p>Joueur ${S.k+1} sur ${S.p.length}</p><h2>Passe le téléphone à ${esc(p.n)}</h2>${wordCard(S.k)}
+  ${btn('next','J’ai mémorisé, je cache','go',S.shown?'':'disabled')}${btn('quit','Menu')}`;
+},
+talk(){
+  const a=alive(),f=a.indexOf(S.first),order=a.slice(f).concat(a.slice(0,f));
+  return `<h2>Tour ${S.round} : un indice chacun</h2><p>Posez le téléphone et parlez dans cet ordre.</p>
+  <ol>${order.map(i=>`<li>${esc(S.p[i].n)}</li>`).join('')}</ol>
+  ${S.chrono?btn('timer','<span id="chr">⏱️ Lancer le chrono</span>'):''}${btn('vote','Passer au vote','go')}${btn('peek','J’ai oublié mon mot')}${btn('quit','Menu')}`;
+},
+peek(){
+  if(S.who==null)return `<h2>Qui a oublié ?</h2>${alive().map(i=>btn('who',esc(S.p[i].n),'',`data-i="${i}"`)).join('')}${btn('back','Retour')}`;
+  return `<h2>${esc(S.p[S.who].n)}, à toi seul</h2>${wordCard(S.who)}${btn('back','Cacher et revenir','go')}`;
+},
+elim(){return `<h2>Qui le groupe élimine-t-il ?</h2>${alive().map(i=>btn('pick',esc(S.p[i].n),S.sel==i?'go':'',`data-i="${i}"`)).join('')}${btn('confirm','Éliminer','go',S.sel==null?'disabled':'')}${btn('back','Retour')}`},
+svote(){
+  const a=alive(),me=a[S.k];
+  if(!S.shown)return `<h2>Passe le téléphone à ${esc(S.p[me].n)}</h2>${btn('ready','C’est moi, je vote','go')}`;
+  return `<h2>${esc(S.p[me].n)}, qui élimines-tu ?</h2>${(S.tied||a).filter(i=>i!=me).map(i=>btn('cast',esc(S.p[i].n),'',`data-i="${i}"`)).join('')}`;
+},
+tie(){return `<h2>Égalité</h2><p>${S.tied.map(i=>esc(S.p[i].n)).join(', ')} : défendez-vous, puis on revote.</p>${btn('revote','Revoter','go')}`},
+out(){
+  let t=S.from=='night'?'<h2>☀️ Le village se réveille</h2>':'<h2>Résultat du vote</h2>';
+  t+=S.dead.length?`<ul>${S.dead.map(i=>`<li><b>${esc(S.p[i].n)}</b><span>${R[S.p[i].r]}</span></li>`).join('')}</ul>`:'<p>Personne ne quitte la partie.</p>';
+  if(S.from=='day'&&S.g)t+=`<div class="box"><p>Gage pour ${esc(S.p[S.gone].n)} : ${S.g}<br><small>On peut toujours passer.</small></p></div>`;
+  if(S.rev.length)return t+`<h2>🏹 ${esc(S.p[S.rev[0]].n)}, emporte quelqu’un</h2>${list('venge',alive())}`;
+  if(S.from!='day'||S.gone==null||S.p[S.gone].r!='b')return t+btn('go','Continuer','go');
+  if(!S.tried)return t+`<p>Slenderman, quel est le mot des civils ?</p><input id="guess" autocomplete="off">${btn('guess','Valider ma réponse','go')}`;
+  return t+`<p class="bad">Réponse refusée.</p>${btn('go','Continuer','go')}${btn('accept','C’était juste une faute de frappe')}`;
+},
+night(){
+  const a=alive(),me=a[S.k],p=S.p[me];
+  if(!S.shown)return `<h2>🌙 La nuit tombe</h2><p>Passe le téléphone à ${esc(p.n)}.</p>${btn('ready','C’est moi','go')}`;
+  if(S.seen!=null)return `<h2>${esc(S.p[S.seen].n)} ${S.p[S.seen].r=='w'?'est un Loup-garou 🐺':'n’est pas un Loup-garou'}</h2>${btn('nok','Cacher','go')}`;
+  const q=p.r=='w'?'🐺 Qui dévores-tu ?':p.pw=='voy'?'🔮 Qui observes-tu ?':p.pw=='salv'?'🛡️ Qui protèges-tu ?':'😴 Tu dors. Touche un nom au hasard.';
+  return `<h2>${q}</h2>${list('act',a.filter(i=>p.pw=='salv'||(i!=me&&!(p.r=='w'&&S.p[i].r=='w'))))}`;
+},
+end(){
+  const t={c:'Les civils gagnent',x:'Les imposteurs gagnent',b:'Slenderman gagne'}[S.winner];
+  return `<h2>${t}</h2><p>Civils : <b>${esc(S.cw)}</b><br>Intrus : <b>${esc(S.iw)}</b></p>
+  <ul>${S.p.map(p=>`<li>${esc(p.n)}<span>${R[p.r]}</span></li>`).join('')}</ul>
+  <h2>Scores</h2>${scores()}${btn('start','Rejouer avec les mêmes','go')}${S.ban.includes(S.pair)?'<p>Paire bannie ✔</p>':btn('ban','🚫 Paire trop éloignée : la bannir')}${btn('quit','Changer les joueurs')}`;
+}};
+function scores(){return `<ul>${Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<li>${esc(n)}<b>${s}</b></li>`).join('')}</ul>`}
+const THEMES={"casino": ["Casino", "♠♥♦♣", 0], "abysses": ["Abysses", "○°", 1], "neon": ["Néon", "✦", 1], "noel": ["Noël", "❄", 0], "baroque": ["Baroque", "❦✦", 0], "coeur": ["Cœur", "♥", 1], "basket": ["Basket", "🏀", 0], "vampire": ["Vampire", "🦇", 0], "lanternes": ["Lanternes", "🏮", 1], "vitrail": ["Vitrail", "◆", 0], "volcan": ["Volcan", "•", 1], "plan": ["Plan", "+", 0]};
+if(!THEMES[S.theme])S.theme=Object.keys(THEMES)[0];
+const fx=document.getElementById('fx');let decor='',last='',ac;
+function ambiance(){
+  const key=S.theme+S.anim;if(key==decor)return;decor=key;
+  const t=THEMES[S.theme],c=[...t[1]];fx.className=t[2]?'':'down';
+  fx.innerHTML=S.anim?Array.from({length:14},(_,i)=>`<i style="left:${rnd(96)}%;font-size:${12+rnd(20)}px;animation-duration:${9+rnd(12)}s;animation-delay:-${rnd(20)}s">${c[i%c.length]}</i>`).join(''):'';
+}
+function son(notes){
+  if(!S.son)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}
+}
+const buzz=n=>{if(S.vib&&navigator.vibrate)navigator.vibrate(n)};
+function fete(){
+  son([523,659,784,1047]);buzz([60,40,120]);if(!S.anim)return;
+  for(let i=0;i<60;i++){const c=document.createElement('b');c.style.cssText=`left:${rnd(100)}%;background:hsl(${rnd(360)} 90% 62%);animation-delay:${Math.random()}s`;fx.append(c);setTimeout(()=>c.remove(),4200)}
+  fx.style.zIndex=5;setTimeout(()=>fx.style.zIndex='',4200);
+}
+function render(){
+  document.documentElement.dataset.skin=S.theme;ambiance();
+  app.innerHTML=V[S.screen]();
+  const now=S.screen+(S.k||0)+S.shown*['svote','night'].includes(S.screen);
+  if(now!=last){app.classList.remove('in');void app.offsetWidth;app.classList.add('in');if(S.screen=='end'&&last)fete();last=now}
+  try{localStorage.setItem('intrus',JSON.stringify(S))}catch(e){}
+  const c=document.getElementById('card');
+  if(c){
+    const idle=c.innerHTML;
+    const show=e=>{e.preventDefault();c.innerHTML=secretText(+c.dataset.i);c.classList.add('open');S.shown=true;buzz(20);son([660])};
+    const hide=()=>{c.innerHTML=idle;c.classList.remove('open');const b=app.querySelector('[data-a=next]');if(b&&S.shown)b.disabled=false};
+    c.onpointerdown=show;c.onpointerup=c.onpointerleave=c.onpointercancel=hide;
+    c.onkeydown=e=>{if(e.key==' ')show(e)};c.onkeyup=hide;c.oncontextmenu=e=>e.preventDefault();
+  }
+}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/s$/,'');
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i,k=b.dataset.k;msg='';
+  if(a=='add'){
+    const v=document.getElementById('name').value.trim();
+    if(!v)msg='Écris un prénom.';
+    else if(S.names.some(x=>x.toLowerCase()==v.toLowerCase()))msg='Ce prénom est déjà pris.';
+    else if(S.names.length>=20)msg='20 joueurs maximum.';
+    else{S.names.push(v);auto()}
+  }
+  if(a=='del'){S.names.splice(i,1);auto()}
+  if(a=='plus'&&S.ni+S.nb+S.nw<maxBad())S[k]++;
+  if(a=='minus'&&S[k]>0&&S.ni+S.nb+S.nw>1)S[k]--;
+  if(a=='mode')S.secret=!S.secret;
+  if(a=='reset')S.scores={};
+  if(a=='start'){S.resume=null;start()}
+  if(a=='next'){S.shown=false;if(++S.k>=S.p.length)newRound()}
+  if(a=='quit'){S.resume=['pass','talk'].includes(S.screen)?S.screen:null;S.screen=S.screen=='end'?'setup':'menu'}
+  if(a=='nav')S.screen=k;
+  if(a=='resume'){S.screen=S.resume;S.resume=null}
+  if(a=='theme')S.theme=k;
+  if(a=='pack'){if(!S.packs.includes(k))S.packs.push(k);else if(S.packs.length>1)S.packs=S.packs.filter(x=>x!=k)}
+  if(a=='pw')S.pw[k]=!S.pw[k];
+  if(a=='chrono')S.chrono=(S.chrono+1)%4;
+  if(a=='gage')S.gage=(S.gage+1)%3;
+  if(a=='ban')S.ban.push(S.pair);
+  if(a=='unban')S.ban=[];
+  if(a=='timer'){
+    clearInterval(tick);const fin=Date.now()+S.chrono*60000;
+    const maj=()=>{const el=document.getElementById('chr'),s=Math.max(0,Math.ceil((fin-Date.now())/1000));if(!el)return clearInterval(tick);el.textContent=s?`⏱️ ${s/60|0}:${String(s%60).padStart(2,'0')}`:'⏰ Votez !';if(!s){clearInterval(tick);son([880,880,880]);buzz([200,100,200])}};
+    tick=setInterval(maj,250);maj();return;
+  }
+  if(a=='act'){
+    const p=S.p[alive()[S.k]];
+    if(p.r=='w')S.bites.push(i);else if(p.pw=='salv')S.safe=i;
+    if(p.r!='w'&&p.pw=='voy')S.seen=i;else{S.shown=false;if(++S.k>=alive().length)dawn()}
+  }
+  if(a=='nok'){S.seen=null;S.shown=false;if(++S.k>=alive().length)dawn()}
+  if(a=='venge'){S.rev.shift();kill(i)}
+  if(a=='flag')S[k]=!S[k];
+  son([440]);buzz(10);
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+  if(a=='peek'){S.screen='peek';S.who=null}
+  if(a=='who')S.who=i;
+  if(a=='back')S.screen='talk';
+  if(a=='vote'){if(S.secret)voteStart();else{S.screen='elim';S.sel=null}}
+  if(a=='pick')S.sel=i;
+  if(a=='confirm')eliminate(S.sel);
+  if(a=='ready')S.shown=true;
+  if(a=='cast'){S.votes[i]=(S.votes[i]||0)+1;S.shown=false;if(++S.k>=alive().length)tally()}
+  if(a=='revote')voteStart(S.tied);
+  if(a=='go')check();
+  if(a=='guess'){if(norm(document.getElementById('guess').value)==norm(S.cw))end('b');else S.tried=true}
+  if(a=='accept')end('b');
+  render();
+  if(a=='add')document.getElementById('name').focus();
+  if(!['add','del','plus','minus','mode','pick','theme','pack','pw','chrono','gage','unban','ban','flag','reset'].includes(a))scrollTo(0,0);
+});
+app.addEventListener('input',e=>{if(e.target.id=='custom'){S.custom=e.target.value;try{localStorage.setItem('intrus',JSON.stringify(S))}catch(x){}}});
+app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='name')app.querySelector('[data-a=add]').click()});
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
