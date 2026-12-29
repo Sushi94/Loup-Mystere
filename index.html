@@ -764,7 +764,7 @@ function tally(){
 }
 // [emoji, nom, effet, utile seulement avec des loups]
 const PW={cup:['<svg class=ic><use href=#cupid /></svg>','Cupidon','En découvrant ta carte, unis 2 joueurs : si l’un sort, l’autre aussi.'],
-voy:['<svg class=ic><use href=#voy /></svg>','Voyante','Chaque nuit, découvre si un joueur est un loup.',1],
+voy:['<svg class=ic><use href=#voy /></svg>','Voyante','Chaque nuit, découvre le rôle d’un joueur.',1],
 salv:['<svg class=ic><use href=#salv /></svg>','Salvateur','Chaque nuit, protège un joueur des loups, toi compris.',1],
 sorc:['<svg class=ic><use href=#sorc /></svg>','Sorcière','Une potion de vie (sauve la victime des loups, à l’aveugle) et un poison, une fois chacun.'],
 venge:['<svg class=ic><use href=#venge /></svg>','Vengeur','Quand tu sors, tu emportes quelqu’un.'],
@@ -987,7 +987,7 @@ night(){
     return `<div class="gros"><h2>${q}</h2><div class="tiles">${a.map(i=>btn('pick',(w&&S.p[i].r=='w'?'🐺 ':'')+esc(S.p[i].n),t==i?'go':'',`data-i="${i}"`)).join('')}</div>${btn('ok','Confirmer','go',bad?'disabled':'')}</div>`;
   }
   const so=role=='sorc';
-  const txt=role=='voy'?`${nom(t)} ${S.p[t].r=='w'?'est un loup':'n’est pas un loup'}`:so?`Potions : ${nom(t)}`:`${nom(t)} : c’est noté`;
+  const txt=role=='voy'?`${ico(S.p[t])} ${nom(t)} : ${R[S.p[t].r]}${S.p[t].pw?`, ${PW[S.p[t].pw][1]}`:''}`:so?`Potions : ${nom(t)}`:`${nom(t)} : c’est noté`;
   const l=so?[S.pot.m&&t!=me?'☠ Empoisonner':'☠ Indisponible',S.pot.v?'♥ Potion de vie':'♥ Vide','🌙 Ne rien faire']:['🌙 Dos','🌙 Ventre','🌙 Côté'];
   return `<div class="gros"><h2>${txt}</h2><p>Touche un bouton pour dormir</p>${l.map((x,n)=>btn('dort',x,'',`data-k="${n}"`+(so&&((n==0&&!(S.pot.m&&t!=me))||(n==1&&!S.pot.v))?' disabled':''))).join('')}${btn('chg','‹ Changer','mini',role=='voy'?'disabled':'')}</div>`;
 },
