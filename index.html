@@ -54,6 +54,16 @@ ul,ol{padding:0;list-style-position:inside;display:flex;flex-direction:column;ga
 .bad{color:var(--accent)}.bad:empty{display:none}
 .grid.packs{grid-template-columns:1fr 1fr}.grid.packs button{background:var(--bouton);color:var(--fg);height:auto;text-shadow:none}.grid.packs button.go{background:var(--accent);color:var(--encre);font-size:.9rem}
 .rules h3{font-family:var(--disp);color:var(--titre);margin-bottom:5px}.rules p{text-align:left}
+h3{font-family:var(--disp);color:var(--titre);margin-top:6px}
+.hero{text-align:center}.hero img{width:120px;border-radius:28px;margin-top:3vh;box-shadow:0 10px 30px #0009}.hero h1{margin:8px 0;font-size:clamp(2.2rem,10vw,3.2rem)}
+.head{display:flex;align-items:center;gap:10px}.head h2{flex:1;margin-right:56px}.head button,.mini{width:auto!important;min-width:52px;min-height:44px;padding:6px 14px}
+.tabs{display:flex;gap:6px}.tabs button{min-height:46px;padding:6px;font-size:.95rem}.tabs button.go{font-size:.95rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{display:flex;align-items:center;justify-content:center;gap:8px;overflow-wrap:anywhere}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:hsl(var(--h) 60% 42%);color:#fff;font-style:normal;font-weight:800;margin-right:6px;vertical-align:middle}
+.role{display:flex;gap:12px;align-items:center;text-align:left}.role>span{font-size:1.8rem;min-width:36px;text-align:center}.role small{display:block;opacity:.85;font-weight:400}.role.on{border:2px solid var(--accent);box-shadow:0 0 14px var(--accent)}
+.sug{display:flex;flex-wrap:wrap;gap:8px}.sug button{width:auto;min-height:40px;padding:6px 14px}
+.foot{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom))}.foot button:disabled{opacity:1;filter:grayscale(.7)}
+progress{width:100%;height:8px;accent-color:var(--accent)}.card .big{font-size:3rem}.card{height:auto;min-height:330px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
 </head>
@@ -69,11 +79,12 @@ function combos(){
   return [...o];
 }
 const R={c:'Civil',i:'Intrus',b:'Slenderman',w:'Loup-garou'};
-let S={screen:'setup',names:[],ni:1,nb:0,custom:'',used:[],scores:{},secret:false,theme:'casino',son:true,vib:true,anim:true,resume:null,nw:0,pw:{},ban:[],chrono:2,gage:0,packs:['classique','bouffe','culture','pop','soiree']};
+let S={screen:'setup',names:[],ni:1,nb:0,custom:'',used:[],scores:{},secret:false,theme:'casino',son:true,vib:true,anim:true,resume:null,book:[],step:'j',tab:'base',pot:{},nw:0,pw:{},ban:[],chrono:2,gage:0,packs:['classique','bouffe','culture','pop','soiree']};
 try{S={...S,...JSON.parse(localStorage.getItem('intrus'))}}catch(e){}
 if(['setup','settings','rules','menu'].includes(S.screen))S.screen='menu';
 if(!S.v2){S.packs=[...new Set([...S.packs,'sport','series','voyage','tech','mode','fetes'])];S.v2=true}
 let msg='',tick;
+S.book=[...new Set([...S.book,...S.names,...Object.keys(S.scores)])];
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.random()*n|0;
@@ -96,8 +107,8 @@ function start(){
   const roles=mix(S.names.map((_,k)=>k<S.ni?'i':k<S.ni+S.nb?'b':k<S.ni+S.nb+S.nw?'w':'c'));
   S.p=S.names.map((n,k)=>({n,r:roles[k],out:false}));
   const civ=mix(S.p.filter(p=>p.r=='c'));
-  ['voy','salv','venge'].forEach(x=>{if(S.pw[x]&&(x=='venge'||S.nw)&&civ.length)civ.pop().pw=x});
-  if(S.pw.love){const [a,b]=mix(S.p.map((_,i)=>i));S.p[a].love=b;S.p[b].love=a}
+  mix(Object.keys(PW).filter(x=>S.pw[x])).forEach(x=>{if(civ.length&&(S.nw||!PW[x][3]))civ.pop().pw=x});
+  Object.assign(S,{tour:1,linked:false,pot:{v:1,m:1},corb:null,note:''});
   Object.assign(S,{screen:'pass',k:0,shown:false,round:1,winner:null});
 }
 function newRound(){
@@ -106,9 +117,10 @@ function newRound(){
 }
 function check(){
   const a=alive(),bad=a.filter(i=>S.p[i].r!='c').length;
+  if(a.length==2&&S.p[a[0]].love===a[1])return end('l');
   if(!bad)return end('c');
   if(a.length-bad<=1)return end('x');
-  if(S.from=='day'&&a.some(i=>S.p[i].r=='w'))return Object.assign(S,{screen:'night',k:0,shown:false,bites:[],safe:null,seen:null});
+  if(S.from=='day'&&a.some(i=>S.p[i].r=='w'||['sorc','corb'].includes(S.p[i].pw)))return Object.assign(S,{screen:'night',k:0,shown:false,bites:[],safe:null,seen:null,heal:false,poison:null,corb:null});
   S.round++;newRound();
 }
 function kill(i){
@@ -121,8 +133,9 @@ function dawn(){
   const c={};S.bites.forEach(i=>c[i]=(c[i]||0)+1);
   const max=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(i=>c[i]==max);
   const v=top.length?+top[rnd(top.length)]:null;
-  Object.assign(S,{dead:[],rev:[],from:'night',gone:null,screen:'out'});
-  if(v!=null&&v!==S.safe)kill(v);
+  Object.assign(S,{dead:[],rev:[],from:'night',gone:null,note:'',g:'',screen:'out'});
+  if(v!=null&&v!==S.safe&&!S.heal){const p=S.p[v];if(p.pw=='ancien'&&!p.used)p.used=true;else kill(v)}
+  if(S.poison!=null)kill(S.poison);
 }
 function end(w){
   S.winner=w;S.screen='end';
@@ -131,90 +144,123 @@ function end(w){
     if(w=='c'&&p.r=='c')pts=2;
     if(w=='x'&&!p.out&&p.r!='c')pts={i:10,b:6,w:8}[p.r];
     if(w=='b'&&p===S.p[S.gone])pts=6;
+    if(w=='a'&&p===S.p[S.gone])pts=10;
+    if(w=='l'&&!p.out)pts=10;
     S.scores[p.n]=(S.scores[p.n]||0)+pts;
   });
 }
 function eliminate(i){
-  Object.assign(S,{dead:[],rev:[],from:'day',gone:i,screen:'out',tried:false});kill(i);
-  const g=GAGES[S.gage];S.g=g?g[rnd(g.length)]:'';
+  const p=S.p[i];Object.assign(S,{dead:[],rev:[],from:'day',gone:i,note:'',g:'',screen:'out',tried:false});
+  if(p.pw=='idiot'&&!p.used){p.used=true;S.note=`🤪 ${esc(p.n)} est l’Idiot du village : il reste en jeu !`;return}
+  if(p.pw=='ange'&&S.round==1){p.out=true;return end('a')}
+  kill(i);const g=GAGES[S.gage];if(g)S.g=g[rnd(g.length)];
 }
 const GAGES={1:['Imite un animal choisi par le groupe.','Chante le refrain de ton choix.','Parle avec un accent jusqu’au prochain vote.','Fais un compliment à chaque joueur.','Danse 15 secondes sans musique.','Raconte ta pire honte.','Mime un film en 30 secondes.','Fais 10 squats en comptant à l’envers.'],
 2:['Fais ta meilleure phrase de drague à la personne à ta gauche.','Mime ta technique de séduction.','Raconte ton pire rencard.','Fais un clin d’œil langoureux à chaque joueur.','Décris ton crush idéal en trois mots.','Danse un slow avec un coussin.','Avoue ton plus gros râteau.','Fais un défilé très sensuel à travers la pièce.']};
 function voteStart(tied){Object.assign(S,{screen:'svote',k:0,shown:false,votes:{},tied:tied||null})}
 function tally(){
+  if(S.corb!=null&&!S.tied&&!S.p[S.corb].out)S.votes[S.corb]=(S.votes[S.corb]||0)+2;
   const max=Math.max(...Object.values(S.votes));
   const top=Object.keys(S.votes).filter(i=>S.votes[i]==max).map(Number);
   if(top.length==1)eliminate(top[0]);
   else if(!S.tied){S.screen='tie';S.tied=top}
-  else Object.assign(S,{dead:[],rev:[],from:'day',gone:null,g:'',screen:'out'})
+  else Object.assign(S,{dead:[],rev:[],from:'day',gone:null,g:'',note:'',screen:'out'})
 }
-const wordCard=i=>{const p=S.p[i];return `<div class="card" id="card" data-i="${i}" tabindex="0"><b>Maintiens pour voir</b><span>Personne d’autre ne regarde.</span></div>`};
-const PW={voy:'🔮 Voyante',salv:'🛡️ Salvateur',venge:'🏹 Vengeur'};
-const secretText=i=>{const p=S.p[i],w=esc(p.r=='i'?S.iw:S.cw);
-  return (p.r=='b'?'<b>Slenderman</b><span>Tu n’as pas de mot. Bluffe.</span>':(p.r=='w'?'<b>🐺 Loup-garou</b>':'')+`<span>Ton mot</span><b>${w}</b>`)+(p.pw?`<span>${PW[p.pw]}</span>`:'')+(p.love!=null?`<span>💘 Amoureux de ${esc(S.p[p.love].n)}</span>`:'')};
-const list=(a,ids)=>ids.map(i=>btn(a,esc(S.p[i].n),'',`data-i="${i}"`)).join('');
+// [emoji, nom, effet, utile seulement avec des loups]
+const PW={cup:['💘','Cupidon','En découvrant ta carte, unis 2 joueurs : si l’un sort, l’autre aussi.'],
+voy:['🔮','Voyante','Chaque nuit, découvre si un joueur est un loup.',1],
+salv:['🛡️','Salvateur','Chaque nuit, protège un joueur des loups, toi compris.',1],
+sorc:['🧪','Sorcière','Une potion de vie (sauve la victime des loups, à l’aveugle) et un poison, une fois chacun.'],
+venge:['🏹','Vengeur','Quand tu sors, tu emportes quelqu’un.'],
+ancien:['🧓','Ancien','Tu résistes à la première attaque des loups.',1],
+idiot:['🤪','Idiot du village','La première fois que le village vote contre toi, tu restes.'],
+corb:['🐦‍⬛','Corbeau','La nuit, désigne un joueur : 2 voix de plus contre lui au prochain vote.'],
+maire:['👑','Maire','Ta voix compte double au vote secret. À main levée, tu tranches les égalités.'],
+ange:['😇','Ange','Fais-toi éliminer au tout premier vote : tu gagnes seul.']};
+const av=n=>`<i class="av" style="--h:${[...n].reduce((s,c)=>s+c.charCodeAt(0)*47,0)%360}">${esc([...n][0].toUpperCase())}</i>`;
+const list=(a,ids,on=[])=>`<div class="tiles">${ids.map(i=>btn(a,av(S.p[i].n)+esc(S.p[i].n),on.includes(i)?'go':'',`data-i="${i}"`)).join('')}</div>`;
+const head=t=>`<div class="head">${btn('nav','‹','','data-k="menu" aria-label="Retour au menu"')}<h2>${t}</h2></div>`;
+const tabs=(a,cur,l)=>`<div class="tabs">${l.map(([k,t])=>btn(a,t,cur==k?'go':'',`data-k="${k}"`)).join('')}</div>`;
+const item=(e,t,d)=>`<div class="box role"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></div>`;
+const wordCard=i=>`<div class="card" id="card" data-i="${i}" tabindex="0"><span class="big">🐺</span><b>Maintiens pour voir</b><span>Cache bien ton écran</span></div>`;
+const secretText=i=>{const p=S.p[i],love=p.love!=null?`<span>💘 Tu aimes <u>${esc(S.p[p.love].n)}</u></span>`:'';
+  if(S.screen=='pass'&&S.tour==2)return love||'<b>Aucune flèche</b><span>Cupidon t’a épargné.</span>';
+  return (p.r=='b'?'<b>Slenderman</b><span>Aucun mot : bluffe !</span>':(p.r=='w'?'<b>🐺 Loup-garou</b>':'')+`<span>Ton mot</span><b>${esc(p.r=='i'?S.iw:S.cw)}</b>`)+(p.pw?`<span><strong>${PW[p.pw][0]} ${PW[p.pw][1]}</strong><br>${PW[p.pw][2]}</span>`:'')+love};
+function sugg(q=''){
+  const n=norm0(q),l=S.book.filter(x=>norm0(x).startsWith(n)&&!S.names.some(y=>norm0(y)==norm0(x))).slice(0,6);
+  return l.map(x=>btn('sug','+ '+esc(x),'',`data-k="${esc(x)}"`)).join('');
+}
+const norm0=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
 const V={
-menu(){return `<h1>Loup-Mystère</h1><p>Qui ment autour de la table ?</p>
-  ${S.resume?btn('resume','Reprendre la partie','go'):''}${btn('nav','Nouvelle partie',S.resume?'':'go','data-k="setup"')}
-  ${btn('nav','Règles du jeu','','data-k="rules"')}${btn('nav','Paramètres et thèmes','','data-k="settings"')}
-  ${Object.keys(S.scores).length?`<h2>Scores</h2>${scores()}`:''}`},
-rules(){return `<h2>Règles du jeu</h2><div class="box rules"><h3>Le but</h3><p>Chacun reçoit un mot en secret, mais tout le monde n’a pas le même. Trouvez qui ment, sans vous faire repérer.</p></div><div class="box rules"><h3>Les rôles</h3><p><b>Civils</b> : ils ont tous le même mot.<br><b>Intrus</b> : son mot est très proche de celui des civils. Il ne sait pas qu’il est l’intrus !<br><b>Slenderman</b> : il n’a aucun mot. Il le sait et doit bluffer.</p></div><div class="box rules"><h3>Préparer la partie</h3><p>De 3 à 20 joueurs. Entrez les prénoms, choisissez les packs de mots et le nombre d’Intrus et de Slenderman (l’appli propose un réglage). Les civils restent toujours majoritaires au départ.</p></div><div class="box rules"><h3>Découvrir son mot</h3><p>Passez le téléphone au joueur indiqué. Il maintient le doigt sur la carte, lit, relâche, puis touche « J’ai mémorisé ». Personne d’autre ne regarde.</p></div><div class="box rules"><h3>Donner un indice</h3><p>Dans l’ordre affiché, chacun dit un mot ou une très courte phrase sur son mot. Interdit : dire le mot ou un mot de la même famille, répéter un indice déjà donné. Slenderman ne commence jamais.<br><br><i>Exemple : avec « Plage », on peut dire « serviette ».</i></p></div><div class="box rules"><h3>Débattre et voter</h3><p>Discutez, accusez, défendez-vous, puis éliminez un joueur. À main levée, le groupe se met d’accord (en cas d’égalité, revotez). En vote secret, le téléphone tourne ; une égalité donne lieu à un second vote, et s’il y a encore égalité, personne ne sort.</p></div><div class="box rules"><h3>L’élimination</h3><p>Le rôle du joueur éliminé est révélé. Il ne parle plus et ne vote plus. Slenderman a une dernière chance : s’il devine le mot exact des civils, il gagne immédiatement.</p></div><div class="box rules"><h3>🐺 Mode Loup-garou</h3><p>Ajoutez des loups. Ils voient le mot des civils et savent qu’ils sont loups. Après chaque vote, la nuit tombe : le téléphone passe à chaque survivant, les loups choisissent une victime, les autres touchent un nom (pour ne rien trahir). Les loups comptent parmi les imposteurs (8 points s’ils survivent et gagnent).</p></div><div class="box rules"><h3>Pouvoirs</h3><p><b>Voyante</b> : la nuit, découvre si un joueur est loup.<br><b>Salvateur</b> : protège un joueur, même lui, contre les loups.<br><b>Vengeur</b> : en sortant, emporte quelqu’un.<br><b>Amoureux</b> : si l’un sort, l’autre aussi.</p></div><div class="box rules"><h3>Qui gagne ?</h3><p><b>Les civils</b>, quand tous les Intrus, Slenderman et Loups sont éliminés.<br><b>Les imposteurs</b>, quand il ne reste plus qu’un seul civil.</p></div><div class="box rules"><h3>Les points</h3><p>Victoire des civils : 2 points à chaque civil.<br>Victoire des imposteurs : 10 points par Intrus survivant, 6 par Slenderman survivant.<br>Slenderman devine le mot : 6 points pour lui.</p></div><div class="box rules"><h3>Astuces</h3><p>Civil : soyez assez précis pour rassurer, assez flou pour ne pas souffler le mot.<br>Intrus : écoutez bien ; si les indices vous surprennent, adaptez-vous.<br>Slenderman : parlez comme les autres et notez tout pour deviner le mot.</p></div><div class="box rules"><h3>Mot oublié ?</h3><p>Entre deux votes, touchez « J’ai oublié mon mot » et choisissez votre prénom.</p></div>${btn('nav','Retour au menu','go','data-k="menu"')}`},
-settings(){return `<h2>Thèmes</h2><div class="grid">${Object.entries(THEMES).map(([k,t])=>`<button data-a="theme" data-k="${k}" data-skin="${k}" class="${S.theme==k?'on':''}">${t[0]}</button>`).join('')}</div>
-  <h2>Paramètres</h2>${[['son','Sons'],['vib','Vibrations'],['anim','Décor animé']].map(([k,l])=>btn('flag',l+' : '+(S[k]?'oui':'non'),'',`data-k="${k}"`)).join('')}
-  ${btn('mode',S.secret?'Vote secret':'Vote à main levée')}${btn('chrono','Chrono de débat : '+(S.chrono?S.chrono+' min':'non'))}${btn('gage','Gages : '+['non','soft','coquins 18+'][S.gage])}${S.ban.length?btn('unban',`Réactiver les paires bannies (${S.ban.length})`):''}${btn('reset','Remettre les scores à zéro')}${btn('nav','Retour au menu','go','data-k="menu"')}`},
+menu(){return `<div class="hero"><img src="icone-192.png" alt="" onerror="this.remove()"><h1>Loup-Mystère</h1><p>Des mots, des loups et beaucoup de mauvaise foi.</p></div>
+  ${S.resume?btn('resume','▶️ Reprendre la partie','go'):''}${btn('nav','🎮 Nouvelle partie',S.resume?'':'go','data-k="setup"')}
+  <div class="tiles">${btn('nav','📖 Règles','','data-k="rules"')}${btn('nav','⚙️ Réglages','','data-k="settings"')}</div>
+  ${Object.keys(S.scores).length?`<h2>🏆 Classement</h2>${scores()}`:''}`},
+rules(){
+  const B={base:[['1','Le but','Démasquer ceux qui n’ont pas le même mot que toi, sans te faire repérer.'],['2','Les cartes','Chacun prend le téléphone, maintient la carte, mémorise, puis passe au suivant. Avec Cupidon, un second tour révèle les amoureux.'],['3','Les indices','À tour de rôle, un mot ou une courte phrase. Jamais le mot secret, jamais un indice déjà dit.'],['4','Le vote','On débat puis on élimine un joueur, à main levée ou en secret. Égalité en secret : second vote ; nouvelle égalité : personne ne sort.'],['5','La nuit 🌙','Avec des loups, une Sorcière ou un Corbeau : le téléphone passe à tous les survivants. Ceux sans action touchent un nom au hasard.'],['6','Et on recommence','Indices, vote, nuit, jusqu’à la victoire d’un camp.']],
+  roles:[['🙂','Civil','Tous les civils ont le même mot.'],['🕵️','Intrus','Un mot proche, sans le savoir.'],['👤','Slenderman','Aucun mot. S’il est éliminé par vote et devine le mot des civils, il gagne.'],['🐺','Loup-garou','Voit le mot des civils et sait qu’il est loup. Choisit une victime la nuit.'],...Object.values(PW)],
+  win:[['🏡','Les civils','Gagnent quand il n’y a plus ni Intrus, ni Slenderman, ni loup. 2 points chacun.'],['😈','Les imposteurs','Gagnent quand il ne reste qu’un civil. Survivants : Intrus 10, Loup 8, Slenderman 6.'],['👤','Slenderman devine','Victoire immédiate, 6 points.'],['💘','Les amoureux','Gagnent s’ils sont les deux derniers. 10 points chacun.'],['😇','L’Ange','Éliminé au premier vote : 10 points.']]};
+  return head('Les règles')+tabs('tab',S.tab,[['base','Le jeu'],['roles','Les rôles'],['win','Victoire']])+B[S.tab].map(x=>item(...x)).join('');
+},
+settings(){return head('Réglages')+`<h3>Thème</h3><div class="grid">${Object.entries(THEMES).map(([k,t])=>`<button data-a="theme" data-k="${k}" data-skin="${k}" class="${S.theme==k?'on':''}">${t[0]}</button>`).join('')}</div>
+  <h3>Partie</h3>${btn('mode','🗳️ Vote : '+(S.secret?'secret':'à main levée'))}${btn('chrono','⏱️ Débat : '+(S.chrono?S.chrono+' min':'sans chrono'))}${btn('gage','🎲 Gages : '+['non','soft','coquins 18+'][S.gage])}
+  <h3>Ambiance</h3>${[['son','🔊 Sons'],['vib','📳 Vibrations'],['anim','✨ Décor animé']].map(([k,l])=>btn('flag',l+' : '+(S[k]?'oui':'non'),'',`data-k="${k}"`)).join('')}
+  <h3>Données</h3>${S.ban.length?btn('unban',`Réactiver les paires bannies (${S.ban.length})`):''}${btn('forget','Oublier les prénoms enregistrés')}${btn('reset','Remettre les scores à zéro')}`},
 setup(){
-  const n=S.names.length;
-  return `<h2>Qui joue ?</h2>
-  <div class="row"><input id="name" placeholder="Prénom d’un joueur" maxlength="16" enterkeyhint="done">${btn('add','Ajouter')}</div>
-  <p class="bad">${msg}</p>
-  <ul>${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','✕','',`data-i="${i}" aria-label="Retirer"`).replace('class=""','style="width:auto"')}</li>`).join('')}</ul>
-  ${[['ni','Intrus'],['nb','Slenderman'],['nw','🐺 Loups-garous']].map(([k,l])=>`<div class="row box"><b>${l}</b><span class="row">${btn('minus','−','',`data-k="${k}"`)}<b>${S[k]}</b>${btn('plus','+','',`data-k="${k}"`)}</span></div>`).join('')}
-  <h2>Pouvoirs</h2><div class="grid packs">${[['voy','🔮 Voyante'],['salv','🛡️ Salvateur'],['venge','🏹 Vengeur'],['love','💘 Amoureux']].map(([k,l])=>btn('pw',l,S.pw[k]?'go':'',`data-k="${k}"`)).join('')}</div><p>Voyante et Salvateur ne servent qu’avec des loups.</p><h2>Les mots</h2><div class="grid packs">${Object.entries(PACKS).map(([k,v])=>btn('pack',v[0],S.packs.includes(k)?'go':'',`data-k="${k}" aria-pressed="${S.packs.includes(k)}"`)).join('')}</div><p>${combos().length} combinaisons activées</p>
-  <details><summary>Mes paires de mots</summary><p>Une paire par ligne : Paul / Jacques</p><textarea id="custom" rows="4">${esc(S.custom)}</textarea></details>
-  ${btn('start',n<3?'Ajoute au moins 3 joueurs':'Lancer la partie','go',n<3?'disabled':'')}${btn('nav','Retour au menu','','data-k="menu"')}`;
+  const n=S.names.length;let b;
+  if(S.step=='j')b=`<div class="row"><input id="name" placeholder="Prénom" maxlength="16" autocomplete="off" enterkeyhint="done">${btn('add','Ajouter')}</div><div id="sug" class="sug">${sugg()}</div><p class="bad">${msg}</p>
+    <ul>${S.names.map((x,i)=>`<li><span>${av(x)}${esc(x)}</span>${btn('del','✕','mini',`data-i="${i}" aria-label="Retirer"`)}</li>`).join('')}</ul>`;
+  else if(S.step=='r')b=[['ni','🕵️ Intrus'],['nb','👤 Slenderman'],['nw','🐺 Loups-garous']].map(([k,l])=>`<div class="row box"><b>${l}</b><span class="row">${btn('minus','−','mini',`data-k="${k}"`)}<b>${S[k]}</b>${btn('plus','+','mini',`data-k="${k}"`)}</span></div>`).join('')
+    +`<h3>Pouvoirs (${Object.keys(PW).filter(k=>S.pw[k]).length}/10)</h3><p>Distribués au hasard parmi les civils, un par personne.</p>`
+    +Object.entries(PW).map(([k,v])=>btn('pw',`<span>${v[0]}</span><div><b>${v[1]}${S.pw[k]?' ✔':''}</b><small>${v[2]}${v[3]?' (avec loups)':''}</small></div>`,'role'+(S.pw[k]?' on':''),`data-k="${k}" aria-pressed="${!!S.pw[k]}"`)).join('');
+  else b=`<div class="grid packs">${Object.entries(PACKS).map(([k,v])=>btn('pack',v[0],S.packs.includes(k)?'go':'',`data-k="${k}"`)).join('')}</div><p>${combos().length} paires actives</p><details><summary>Mes paires de mots</summary><p>Une par ligne : Paul / Jacques</p><textarea id="custom" rows="4">${esc(S.custom)}</textarea></details>`;
+  return head('Nouvelle partie')+tabs('step',S.step,[['j',`Joueurs (${n})`],['r','Rôles'],['m','Mots']])+b+`<div class="foot">${btn('start',n<3?`Encore ${3-n} joueur${n<2?'s':''}`:'Lancer la partie','go',n<3?'disabled':'')}</div>`;
 },
 pass(){
   const p=S.p[S.k];
-  return `<p>Joueur ${S.k+1} sur ${S.p.length}</p><h2>Passe le téléphone à ${esc(p.n)}</h2>${wordCard(S.k)}
-  ${btn('next','J’ai mémorisé, je cache','go',S.shown?'':'disabled')}${btn('quit','Menu')}`;
+  return `<progress value="${S.k+1}" max="${S.p.length}"></progress><p>${S.tour==2?'💘 Les flèches de Cupidon':'Découverte des cartes'} · ${S.k+1}/${S.p.length}</p><h2>${av(p.n)}<br>Passe à ${esc(p.n)}</h2>${wordCard(S.k)}
+  ${btn('next','C’est vu, je cache','go',S.shown?'':'disabled')}${btn('quit','Menu')}`;
 },
+cupid(){return `<h2>💘 Cupidon, choisis 2 joueurs</h2><p>Tu peux te choisir.</p>${list('duo',S.p.map((_,i)=>i),S.duo)}${btn('love','Décocher mes flèches','go',S.duo.length==2?'':'disabled')}`},
 talk(){
   const a=alive(),f=a.indexOf(S.first),order=a.slice(f).concat(a.slice(0,f));
-  return `<h2>Tour ${S.round} : un indice chacun</h2><p>Posez le téléphone et parlez dans cet ordre.</p>
-  <ol>${order.map(i=>`<li>${esc(S.p[i].n)}</li>`).join('')}</ol>
-  ${S.chrono?btn('timer','<span id="chr">⏱️ Lancer le chrono</span>'):''}${btn('vote','Passer au vote','go')}${btn('peek','J’ai oublié mon mot')}${btn('quit','Menu')}`;
+  return `<h2>☀️ Jour ${S.round}</h2><p>${a.length} joueurs en vie. Un indice chacun, dans cet ordre.</p>${S.corb!=null&&!S.p[S.corb].out?`<p class="box">🐦‍⬛ ${esc(S.p[S.corb].n)} a 2 voix contre lui au vote.</p>`:''}
+  <ul>${order.map((i,n)=>`<li><span>${av(S.p[i].n)}${esc(S.p[i].n)}</span><b>${n+1}</b></li>`).join('')}</ul>
+  ${S.chrono?btn('timer','<span id="chr">⏱️ Lancer le débat</span>'):''}${btn('vote','🗳️ Passer au vote','go')}<div class="tiles">${btn('peek','👀 Mon mot ?')}${btn('quit','🏠 Menu')}</div>`;
 },
 peek(){
-  if(S.who==null)return `<h2>Qui a oublié ?</h2>${alive().map(i=>btn('who',esc(S.p[i].n),'',`data-i="${i}"`)).join('')}${btn('back','Retour')}`;
+  if(S.who==null)return `<h2>Qui a oublié ?</h2>${list('who',alive())}${btn('back','Retour')}`;
   return `<h2>${esc(S.p[S.who].n)}, à toi seul</h2>${wordCard(S.who)}${btn('back','Cacher et revenir','go')}`;
 },
-elim(){return `<h2>Qui le groupe élimine-t-il ?</h2>${alive().map(i=>btn('pick',esc(S.p[i].n),S.sel==i?'go':'',`data-i="${i}"`)).join('')}${btn('confirm','Éliminer','go',S.sel==null?'disabled':'')}${btn('back','Retour')}`},
+elim(){return `<h2>Qui sort ?</h2>${list('pick',alive(),[S.sel])}${btn('confirm',S.sel==null?'Touche un joueur':'Éliminer '+esc(S.p[S.sel].n),'go',S.sel==null?'disabled':'')}${btn('back','Retour')}`},
 svote(){
   const a=alive(),me=a[S.k];
-  if(!S.shown)return `<h2>Passe le téléphone à ${esc(S.p[me].n)}</h2>${btn('ready','C’est moi, je vote','go')}`;
-  return `<h2>${esc(S.p[me].n)}, qui élimines-tu ?</h2>${(S.tied||a).filter(i=>i!=me).map(i=>btn('cast',esc(S.p[i].n),'',`data-i="${i}"`)).join('')}`;
+  if(!S.shown)return `<progress value="${S.k+1}" max="${a.length}"></progress><h2>🗳️ Passe à ${esc(S.p[me].n)}</h2>${btn('ready','C’est moi','go')}`;
+  return `<h2>${esc(S.p[me].n)}, contre qui ?</h2>${list('cast',(S.tied||a).filter(i=>i!=me))}`;
 },
-tie(){return `<h2>Égalité</h2><p>${S.tied.map(i=>esc(S.p[i].n)).join(', ')} : défendez-vous, puis on revote.</p>${btn('revote','Revoter','go')}`},
+tie(){return `<h2>⚖️ Égalité</h2><p>${S.tied.map(i=>esc(S.p[i].n)).join(', ')} : défendez-vous !</p>${btn('revote','Revoter','go')}`},
 out(){
-  let t=S.from=='night'?'<h2>☀️ Le village se réveille</h2>':'<h2>Résultat du vote</h2>';
-  t+=S.dead.length?`<ul>${S.dead.map(i=>`<li><b>${esc(S.p[i].n)}</b><span>${R[S.p[i].r]}</span></li>`).join('')}</ul>`:'<p>Personne ne quitte la partie.</p>';
-  if(S.from=='day'&&S.g)t+=`<div class="box"><p>Gage pour ${esc(S.p[S.gone].n)} : ${S.g}<br><small>On peut toujours passer.</small></p></div>`;
-  if(S.rev.length)return t+`<h2>🏹 ${esc(S.p[S.rev[0]].n)}, emporte quelqu’un</h2>${list('venge',alive())}`;
+  let t=`<h2>${S.from=='night'?'☀️ Le village se réveille':'⚖️ Le village a voté'}</h2>`+(S.note?`<p class="box">${S.note}</p>`:'')
+    +(S.dead.length?S.dead.map(i=>item('💀',esc(S.p[i].n),R[S.p[i].r]+(S.p[i].pw?' · '+PW[S.p[i].pw][1]:''))).join(''):'<p>Personne ne quitte la partie.</p>');
+  if(S.g)t+=`<p class="box">🎲 Gage pour ${esc(S.p[S.gone].n)} : ${S.g}<br><small>On peut toujours passer.</small></p>`;
+  if(S.rev.length)return t+`<h3>🏹 ${esc(S.p[S.rev[0]].n)}, emporte quelqu’un</h3>${list('venge',alive())}`;
   if(S.from!='day'||S.gone==null||S.p[S.gone].r!='b')return t+btn('go','Continuer','go');
-  if(!S.tried)return t+`<p>Slenderman, quel est le mot des civils ?</p><input id="guess" autocomplete="off">${btn('guess','Valider ma réponse','go')}`;
+  if(!S.tried)return t+`<p>Slenderman, quel est le mot des civils ?</p><input id="guess" autocomplete="off">${btn('guess','Valider','go')}`;
   return t+`<p class="bad">Réponse refusée.</p>${btn('go','Continuer','go')}${btn('accept','C’était juste une faute de frappe')}`;
 },
 night(){
-  const a=alive(),me=a[S.k],p=S.p[me];
-  if(!S.shown)return `<h2>🌙 La nuit tombe</h2><p>Passe le téléphone à ${esc(p.n)}.</p>${btn('ready','C’est moi','go')}`;
-  if(S.seen!=null)return `<h2>${esc(S.p[S.seen].n)} ${S.p[S.seen].r=='w'?'est un Loup-garou 🐺':'n’est pas un Loup-garou'}</h2>${btn('nok','Cacher','go')}`;
-  const q=p.r=='w'?'🐺 Qui dévores-tu ?':p.pw=='voy'?'🔮 Qui observes-tu ?':p.pw=='salv'?'🛡️ Qui protèges-tu ?':'😴 Tu dors. Touche un nom au hasard.';
-  return `<h2>${q}</h2>${list('act',a.filter(i=>p.pw=='salv'||(i!=me&&!(p.r=='w'&&S.p[i].r=='w'))))}`;
+  const a=alive(),me=a[S.k],p=S.p[me],others=a.filter(i=>i!=me);
+  if(!S.shown)return `<progress value="${S.k+1}" max="${a.length}"></progress><h2>🌙 Nuit ${S.round}<br>Passe à ${esc(p.n)}</h2>${btn('ready','C’est moi','go')}`;
+  if(S.seen!=null)return `<h2>${esc(S.p[S.seen].n)} ${S.p[S.seen].r=='w'?'est un loup 🐺':'n’est pas un loup'}</h2>${btn('nok','Cacher','go')}`;
+  if(p.pw=='sorc')return `<h2>🧪 Tes potions</h2>${S.pot.v?btn('heal','💚 Sauver la victime des loups','go'):''}${S.pot.m?'<p>Empoisonner :</p>'+list('act',others):''}${btn('skip','Ne rien faire')}`;
+  const q=p.r=='w'?'🐺 Qui dévores-tu ?':p.pw=='voy'?'🔮 Qui observes-tu ?':p.pw=='salv'?'🛡️ Qui protèges-tu ?':p.pw=='corb'?'🐦‍⬛ Qui accuses-tu ?':'😴 Tu dors. Touche un nom au hasard.';
+  return `<h2>${q}</h2>${list('act',p.pw=='salv'?a:others.filter(i=>!(p.r=='w'&&S.p[i].r=='w')))}`;
 },
 end(){
-  const t={c:'Les civils gagnent',x:'Les imposteurs gagnent',b:'Slenderman gagne'}[S.winner];
+  const t={c:'Les civils gagnent',x:'Les imposteurs gagnent',b:'Slenderman gagne',l:'💘 Les amoureux gagnent',a:'😇 L’Ange gagne'}[S.winner];
   return `<h2>${t}</h2><p>Civils : <b>${esc(S.cw)}</b><br>Intrus : <b>${esc(S.iw)}</b></p>
-  <ul>${S.p.map(p=>`<li>${esc(p.n)}<span>${R[p.r]}</span></li>`).join('')}</ul>
+  <ul>${S.p.map(p=>`<li>${esc(p.n)}<span>${R[p.r]}${p.pw?' '+PW[p.pw][0]:''}</span></li>`).join('')}</ul>
   <h2>Scores</h2>${scores()}${btn('start','Rejouer avec les mêmes','go')}${S.ban.includes(S.pair)?'<p>Paire bannie ✔</p>':btn('ban','🚫 Paire trop éloignée : la bannir')}${btn('quit','Changer les joueurs')}`;
 }};
 function scores(){return `<ul>${Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<li>${esc(n)}<b>${s}</b></li>`).join('')}</ul>`}
@@ -261,7 +307,7 @@ app.addEventListener('click',e=>{
     if(!v)msg='Écris un prénom.';
     else if(S.names.some(x=>x.toLowerCase()==v.toLowerCase()))msg='Ce prénom est déjà pris.';
     else if(S.names.length>=20)msg='20 joueurs maximum.';
-    else{S.names.push(v);auto()}
+    else{S.names.push(v);S.book=[v,...S.book.filter(x=>norm0(x)!=norm0(v))];auto()}
   }
   if(a=='del'){S.names.splice(i,1);auto()}
   if(a=='plus'&&S.ni+S.nb+S.nw<maxBad())S[k]++;
@@ -269,7 +315,15 @@ app.addEventListener('click',e=>{
   if(a=='mode')S.secret=!S.secret;
   if(a=='reset')S.scores={};
   if(a=='start'){S.resume=null;start()}
-  if(a=='next'){S.shown=false;if(++S.k>=S.p.length)newRound()}
+  const avance=()=>{S.screen='pass';S.shown=false;if(++S.k>=S.p.length){if(S.tour==1&&S.linked){S.tour=2;S.k=0}else newRound()}};
+  const suivant=()=>{S.shown=false;if(++S.k>=alive().length)dawn()};
+  if(a=='next'){if(S.tour==1&&S.p[S.k].pw=='cup'){S.screen='cupid';S.duo=[];S.shown=false}else avance()}
+  if(a=='duo')S.duo=S.duo.includes(i)?S.duo.filter(x=>x!=i):[...S.duo,i].slice(-2);
+  if(a=='love'){const [x,y]=S.duo;S.p[x].love=y;S.p[y].love=x;S.linked=true;avance()}
+  if(a=='sug'&&S.names.length<20&&!S.names.includes(k)){S.names.push(k);auto()}
+  if(a=='step')S.step=k;
+  if(a=='tab')S.tab=k;
+  if(a=='forget')S.book=[];
   if(a=='quit'){S.resume=['pass','talk'].includes(S.screen)?S.screen:null;S.screen=S.screen=='end'?'setup':'menu'}
   if(a=='nav')S.screen=k;
   if(a=='resume'){S.screen=S.resume;S.resume=null}
@@ -287,10 +341,12 @@ app.addEventListener('click',e=>{
   }
   if(a=='act'){
     const p=S.p[alive()[S.k]];
-    if(p.r=='w')S.bites.push(i);else if(p.pw=='salv')S.safe=i;
-    if(p.r!='w'&&p.pw=='voy')S.seen=i;else{S.shown=false;if(++S.k>=alive().length)dawn()}
+    if(p.r=='w')S.bites.push(i);else if(p.pw=='salv')S.safe=i;else if(p.pw=='corb')S.corb=i;else if(p.pw=='sorc'){S.poison=i;S.pot.m=0}
+    if(p.r!='w'&&p.pw=='voy')S.seen=i;else suivant();
   }
-  if(a=='nok'){S.seen=null;S.shown=false;if(++S.k>=alive().length)dawn()}
+  if(a=='heal'){S.heal=true;S.pot.v=0;suivant()}
+  if(a=='skip')suivant();
+  if(a=='nok'){S.seen=null;suivant()}
   if(a=='venge'){S.rev.shift();kill(i)}
   if(a=='flag')S[k]=!S[k];
   son([440]);buzz(10);
@@ -302,16 +358,16 @@ app.addEventListener('click',e=>{
   if(a=='pick')S.sel=i;
   if(a=='confirm')eliminate(S.sel);
   if(a=='ready')S.shown=true;
-  if(a=='cast'){S.votes[i]=(S.votes[i]||0)+1;S.shown=false;if(++S.k>=alive().length)tally()}
+  if(a=='cast'){S.votes[i]=(S.votes[i]||0)+(S.p[alive()[S.k]].pw=='maire'?2:1);S.shown=false;if(++S.k>=alive().length)tally()}
   if(a=='revote')voteStart(S.tied);
   if(a=='go')check();
   if(a=='guess'){if(norm(document.getElementById('guess').value)==norm(S.cw))end('b');else S.tried=true}
   if(a=='accept')end('b');
   render();
   if(a=='add')document.getElementById('name').focus();
-  if(!['add','del','plus','minus','mode','pick','theme','pack','pw','chrono','gage','unban','ban','flag','reset'].includes(a))scrollTo(0,0);
+  if(!['add','del','plus','minus','mode','pick','theme','pack','pw','duo','tab','step','sug','forget','chrono','gage','unban','ban','flag','reset'].includes(a))scrollTo(0,0);
 });
-app.addEventListener('input',e=>{if(e.target.id=='custom'){S.custom=e.target.value;try{localStorage.setItem('intrus',JSON.stringify(S))}catch(x){}}});
+app.addEventListener('input',e=>{if(e.target.id=='name')document.getElementById('sug').innerHTML=sugg(e.target.value);if(e.target.id=='custom'){S.custom=e.target.value;try{localStorage.setItem('intrus',JSON.stringify(S))}catch(x){}}});
 app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='name')app.querySelector('[data-a=add]').click()});
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
